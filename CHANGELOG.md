@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Also retry release staging when the Go checksum database answers "404 Not
-  Found" with an explanation, for example because its own fetch from GitHub
-  failed. Run 46421014707 dropped the 15.8.62.83 release that way. Any other
-  error still fails at once, and checksum verification stays on.
+- Also retry release staging when a Go checksum database lookup answers "404
+  Not Found" with a server response, for example because the database's own
+  fetch from GitHub failed. Run 46421014707 dropped the 15.8.62.83 release that
+  way. Any Go error other than such a lookup 404 still fails at once, and
+  checksum verification stays on.
+- Retry the checksum database lookup for longer during release staging: 20
+  attempts 120 s apart (38 minutes of waits in total, plus the time of each
+  attempt) instead of 10 attempts 60 s apart (9 minutes). The Go module
+  mirror's FAQ says a cached "not found" can take up to 30 minutes to expire.
 
 ## [v0.43.23] - 2026-11-29
 

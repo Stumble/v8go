@@ -12,10 +12,17 @@
 # explanation. Any other diagnostic (a checksum mismatch, a VCS or permission
 # error, ...) and a lookup that is still missing after the last attempt fail
 # the step.
+#
+# The default budget waits 19 x 120 s = 38 min in total between attempts, plus
+# the time each `go get` takes. The reference point is the Go module mirror FAQ
+# (https://proxy.golang.org/): when a version was requested before it existed,
+# a cached "not found" can take up to 30 minutes to expire. The checksum
+# database answered with the mirror's error text, so a budget under 30 minutes
+# might keep hitting one cached 404.
 set -euo pipefail
 
-attempts="${SUMDB_RETRY_ATTEMPTS:-10}"
-delay="${SUMDB_RETRY_DELAY_SECONDS:-60}"
+attempts="${SUMDB_RETRY_ATTEMPTS:-20}"
+delay="${SUMDB_RETRY_DELAY_SECONDS:-120}"
 [[ "$attempts" =~ ^[1-9][0-9]*$ ]] || { echo "invalid SUMDB_RETRY_ATTEMPTS: $attempts" >&2; exit 2; }
 [[ "$delay" =~ ^[0-9]+$ ]] || { echo "invalid SUMDB_RETRY_DELAY_SECONDS: $delay" >&2; exit 2; }
 (( $# > 0 )) || { echo "usage: $0 module@version..." >&2; exit 2; }
@@ -68,9 +75,9 @@ for (( attempt = 1; ; attempt++ )); do
     exit 1
   fi
   if (( attempt >= attempts )); then
-    echo "checksum database still has no record of the artifact modules after $attempts attempts" >&2
+    echo "checksum database lookup still answered 404 Not Found after $attempts attempts" >&2
     exit 1
   fi
-  echo "checksum database has no record of the artifact modules yet; retrying in ${delay}s (attempt $attempt/$attempts)" >&2
+  echo "checksum database lookup answered 404 Not Found (see the server response above, if any); retrying in ${delay}s (attempt $attempt/$attempts)" >&2
   sleep "$delay"
 done

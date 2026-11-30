@@ -1,4 +1,5 @@
 import os
+import re
 import stat
 import subprocess
 import tempfile
@@ -207,6 +208,10 @@ class GoGetArtifactsTest(unittest.TestCase):
             ALL_PROGRESS + "\tserver response: not found\n",
             ALL_PROGRESS + "\tserver response:\n\tnot found\n",
             SINGLE_MISS + "go: other failure\n\tserver response: not found\n",
+            # The response must directly follow the lookup miss.
+            SINGLE_MISS + progress("linux_amd64") + "\tserver response:\n\tnot found\n",
+            SINGLE_MISS + progress("linux_amd64") + "\tserver response: not found\n",
+            SINGLE_MISS + "\n\tserver response:\n\tnot found\n",
         ):
             with self.subTest(error=error):
                 result, calls = self.run_script(failures=1, error=error)
@@ -226,6 +231,9 @@ class GoGetArtifactsTest(unittest.TestCase):
             ALL_PROGRESS
             + lookup_miss_with_one_line_response("linux_amd64")
             + "\tserver response: again\n",
+            # A blank line ends a multi-line response; Go never prints one
+            # inside it.
+            ALL_PROGRESS + lookup_miss_with_response("linux_amd64") + "\n\torphan\n",
         ):
             with self.subTest(error=error):
                 result, calls = self.run_script(failures=1, error=error)
@@ -279,6 +287,16 @@ class GoGetArtifactsTest(unittest.TestCase):
 
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual([expected_call(*modules)], calls)
+
+    def test_default_budget_outlasts_cached_not_found(self):
+        # The Go module mirror's FAQ says a cached "not found" can take up to
+        # 30 minutes to expire, so the default waits must add up to more.
+        script = SCRIPT.read_text(encoding="utf-8")
+        attempts = int(re.search(r'attempts="\$\{SUMDB_RETRY_ATTEMPTS:-(\d+)\}"', script).group(1))
+        delay = int(re.search(r'delay="\$\{SUMDB_RETRY_DELAY_SECONDS:-(\d+)\}"', script).group(1))
+
+        self.assertGreater((attempts - 1) * delay, 30 * 60)
+        self.assertGreaterEqual(delay, 60)
 
     def test_rejects_invalid_configuration(self):
         for attempts in ("0", "x", "-1"):

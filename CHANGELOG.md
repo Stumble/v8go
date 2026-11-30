@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Also retry release staging when the Go checksum database answers "404 Not
+  Found" with an explanation, for example because its own fetch from GitHub
+  failed. Run 46421014707 dropped the 15.8.62.83 release that way. Any other
+  error still fails at once, and checksum verification stays on.
 
 ## [v0.43.23] - 2026-11-29
 

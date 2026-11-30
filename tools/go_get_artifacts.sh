@@ -4,11 +4,14 @@
 # The staging job pushes the artifact commit and resolves its new
 # pseudo-versions immediately with GOPROXY=direct. Checksum verification against
 # GOSUMDB stays on. The checksum database publishes a brand-new pseudo-version
-# asynchronously and can answer "404 Not Found" for several minutes. A failed
-# attempt is retried, a bounded number of times, only when every diagnostic it
-# printed is such a lookup miss. Any other diagnostic (a checksum mismatch, a
-# VCS or permission error, ...) and a lookup that is still missing after the
-# last attempt fail the step.
+# asynchronously and can answer "404 Not Found" for several minutes. It also
+# answers 404 when its own fetch from GitHub fails. Go then prints the server's
+# explanation under the lookup line, starting with a tab-indented "server
+# response:" line. A failed attempt is retried, a bounded number of times, only
+# when every diagnostic it printed is such a lookup miss, with or without that
+# explanation. Any other diagnostic (a checksum mismatch, a VCS or permission
+# error, ...) and a lookup that is still missing after the last attempt fail
+# the step.
 set -euo pipefail
 
 attempts="${SUMDB_RETRY_ATTEMPTS:-10}"
@@ -19,15 +22,35 @@ delay="${SUMDB_RETRY_DELAY_SECONDS:-60}"
 
 progress_re='^go: downloading [^ ]+ [^ ]+$'
 lookup_miss_re='^go: [^ ]+: [^ ]+: verifying module: [^ ]+: reading https://[^ ]+/lookup/[^ ]+: 404 Not Found$'
+# cmd/go (web.HTTPError) prints the body of a 404 response on the next line,
+# either as "\tserver response: <text>" or as "\tserver response:" followed by
+# the text on tab-indented lines.
+response_line_re=$'^\tserver response: .+$'
+response_head_re=$'^\tserver response:$'
 
 # Succeeds only if the log has at least one checksum-database lookup miss and
-# nothing except lookup misses and download progress.
+# nothing except lookup misses, their server responses and download progress.
 only_lookup_misses() {
-  local line saw_miss=false
+  local line saw_miss=false after_miss=false in_response=false
   while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$after_miss" == true && "$line" =~ $response_line_re ]]; then
+      after_miss=false
+      continue
+    fi
+    if [[ "$after_miss" == true && "$line" =~ $response_head_re ]]; then
+      after_miss=false
+      in_response=true
+      continue
+    fi
+    if [[ "$in_response" == true && "$line" == $'\t'* ]]; then
+      continue
+    fi
+    after_miss=false
+    in_response=false
     [[ -z "$line" || "$line" =~ $progress_re ]] && continue
     [[ "$line" =~ $lookup_miss_re ]] || return 1
     saw_miss=true
+    after_miss=true
   done <"$1"
   [[ "$saw_miss" == true ]]
 }
@@ -48,6 +71,6 @@ for (( attempt = 1; ; attempt++ )); do
     echo "checksum database still has no record of the artifact modules after $attempts attempts" >&2
     exit 1
   fi
-  echo "checksum database has not published the artifact modules yet; retrying in ${delay}s (attempt $attempt/$attempts)" >&2
+  echo "checksum database has no record of the artifact modules yet; retrying in ${delay}s (attempt $attempt/$attempts)" >&2
   sleep "$delay"
 done

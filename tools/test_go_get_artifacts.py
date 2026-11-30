@@ -33,6 +33,29 @@ def lookup_miss(platform):
     )
 
 
+def lookup_miss_with_response(platform):
+    # The shape Go printed in the failed staging job 141945992350 (run
+    # 46421014707). The checksum database could not fetch the new commit from
+    # GitHub, and Go printed the body of its 404 on tab-indented lines.
+    pseudo = f"github.com/stumble/v8go/deps/{platform}@{PSEUDO_VERSION}"
+    return (
+        lookup_miss(platform)
+        + "\tserver response:\n"
+        + f"\tnot found: {pseudo}: invalid version: git ls-remote -q "
+        "--end-of-options https://github.com/stumble/v8go in /tmp/gopath/pkg/mod/"
+        "cache/vcs/2b4ba964b5083f638fca6644cf51c4b1897cd63e50da783c670ac51db28820de:"
+        " exit status 128:\n"
+        "\t\tfatal: unable to access 'https://github.com/stumble/v8go/': Failed to "
+        "connect to github.com port 443 after 11 ms: Could not connect to server\n"
+    )
+
+
+def lookup_miss_with_one_line_response(platform):
+    # Go puts a one-line response body on the "server response:" line itself.
+    pseudo = f"github.com/stumble/v8go/deps/{platform}@{PSEUDO_VERSION}"
+    return lookup_miss(platform) + f"\tserver response: not found: {pseudo}: unknown revision\n"
+
+
 def checksum_mismatch(platform):
     pseudo = f"github.com/stumble/v8go/deps/{platform}@{PSEUDO_VERSION}"
     return (
@@ -50,6 +73,10 @@ ALL_MISSES = ALL_PROGRESS + "".join(lookup_miss(p) for p in PLATFORMS)
 MIXED = ALL_PROGRESS + lookup_miss("linux_arm64") + checksum_mismatch("darwin_amd64")
 MISS_AND_UNKNOWN = SINGLE_MISS + "go: github.com/stumble/v8go: reading go.mod: permission denied\n"
 ONLY_PROGRESS = ALL_PROGRESS
+# Three of the four modules missed in run 46421014707; darwin_amd64 resolved.
+MISSES_WITH_RESPONSE = ALL_PROGRESS + "".join(
+    lookup_miss_with_response(p) for p in ("darwin_arm64", "linux_amd64", "linux_arm64")
+)
 
 # A stand-in for `go` that records each call with the checksum-related
 # environment it inherited, and fails with a chosen message for the first
@@ -142,6 +169,69 @@ class GoGetArtifactsTest(unittest.TestCase):
 
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(2, len(calls))
+
+    def test_retries_lookup_miss_with_server_response(self):
+        result, calls = self.run_script(failures=1, error=MISSES_WITH_RESPONSE)
+
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(2, len(calls))
+        self.assertIn("retrying in 0s (attempt 1/3)", result.stderr)
+        self.assertIn("Could not connect to server", result.stderr)
+
+    def test_retries_lookup_miss_with_one_line_server_response(self):
+        error = ALL_PROGRESS + lookup_miss_with_one_line_response("linux_amd64")
+        result, calls = self.run_script(failures=1, error=error)
+
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(2, len(calls))
+
+    def test_fails_after_last_attempt_when_server_keeps_explaining_miss(self):
+        result, calls = self.run_script(failures=5, error=MISSES_WITH_RESPONSE)
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual(3, len(calls))
+        self.assertIn("after 3 attempts", result.stderr)
+
+    def test_does_not_retry_mismatch_after_server_response(self):
+        error = MISSES_WITH_RESPONSE + checksum_mismatch("darwin_amd64")
+        result, calls = self.run_script(failures=1, error=error)
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual(1, len(calls))
+        self.assertIn("SECURITY ERROR", result.stderr)
+        self.assertNotIn("retrying", result.stderr)
+
+    def test_does_not_retry_server_response_without_lookup_miss(self):
+        # A server response counts only directly under a lookup miss line.
+        for error in (
+            ALL_PROGRESS + "\tserver response: not found\n",
+            ALL_PROGRESS + "\tserver response:\n\tnot found\n",
+            SINGLE_MISS + "go: other failure\n\tserver response: not found\n",
+        ):
+            with self.subTest(error=error):
+                result, calls = self.run_script(failures=1, error=error)
+                self.assertEqual(1, result.returncode)
+                self.assertEqual(1, len(calls))
+                self.assertNotIn("retrying", result.stderr)
+
+    def test_does_not_retry_other_indented_lines_after_lookup_miss(self):
+        for error in (
+            # Indented text that is not a server response.
+            SINGLE_MISS + "\tdownloaded: h1:AAAA=\n",
+            # A one-line response has no continuation lines.
+            ALL_PROGRESS
+            + lookup_miss_with_one_line_response("linux_amd64")
+            + "\textra detail\n",
+            # A second response under the same lookup miss.
+            ALL_PROGRESS
+            + lookup_miss_with_one_line_response("linux_amd64")
+            + "\tserver response: again\n",
+        ):
+            with self.subTest(error=error):
+                result, calls = self.run_script(failures=1, error=error)
+                self.assertEqual(1, result.returncode)
+                self.assertEqual(1, len(calls))
+                self.assertNotIn("retrying", result.stderr)
 
     def test_fails_after_last_attempt_when_record_stays_missing(self):
         result, calls = self.run_script(failures=5, error=SINGLE_MISS)

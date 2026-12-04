@@ -120,6 +120,8 @@ github.com/stumble/v8go/deps/darwin_amd64 v0.0.0-20261203192914-b6810f72c704 h1:
 github.com/stumble/v8go/deps/darwin_amd64 v0.0.0-20261203192914-b6810f72c704/go.mod h1:3Ejcp3T6zVri3Wm1slUvmtajApJQgkoOsNDUzSnXA2Y=
 github.com/stumble/v8go/deps/darwin_amd64 v0.0.0-20261204034358-ccc1810fbb36 h1:/VerlvByKVVGCNlIRSVIxyEyKtcRETp+n2GnRCUFyuw=
 github.com/stumble/v8go/deps/darwin_amd64 v0.0.0-20261204034358-ccc1810fbb36/go.mod h1:3Ejcp3T6zVri3Wm1slUvmtajApJQgkoOsNDUzSnXA2Y=
+github.com/stumble/v8go/deps/darwin_amd64 v0.0.0-20261204151602-0088df1772d0 h1:3mObaOrXLorYW+2pm2kY9YnCSTAnT7MycapprKZdQKg=
+github.com/stumble/v8go/deps/darwin_amd64 v0.0.0-20261204151602-0088df1772d0/go.mod h1:3Ejcp3T6zVri3Wm1slUvmtajApJQgkoOsNDUzSnXA2Y=
 github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20250618204609-b802926d07ec h1:JcU1imEKLQnvVPQ444Nl44SNFy69ineoBjXPF8VQ8LI=
 github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20250618204609-b802926d07ec/go.mod h1:6ngHNiucZLWKJXTx5nVtPohpLiERKp5D3U8maklNFTM=
 github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20260902191116-13b73d846c3b h1:sS0ZYFDoB4yjdcVgJLD3pNwDb2aUutpvctH7qaw/2yE=
@@ -242,6 +244,8 @@ github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20261203192914-b6810f72c704 h1:
 github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20261203192914-b6810f72c704/go.mod h1:ZvP6fpni0gWINWlEGDyfvFJoIy2UnIokiGG1jYncFrY=
 github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20261204034358-ccc1810fbb36 h1:huDdVKJerSly0rcHCgPOGUoRxnJOQHbK2olbZu750RU=
 github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20261204034358-ccc1810fbb36/go.mod h1:ZvP6fpni0gWINWlEGDyfvFJoIy2UnIokiGG1jYncFrY=
+github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20261204151602-0088df1772d0 h1:tT45bnKn8xskOHaqnimLmbWGcGr4JA/lTcZEHpPqwFY=
+github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20261204151602-0088df1772d0/go.mod h1:ZvP6fpni0gWINWlEGDyfvFJoIy2UnIokiGG1jYncFrY=
 github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20250618204609-b802926d07ec h1:Wxw+xJCuHEfHROeTas7oPh/u+XPgBUX4ndKYTET2h0E=
 github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20250618204609-b802926d07ec/go.mod h1:1LCvu+CMQM5Ir3XTmM+MyLo3GPbyiB0bNlUtHeOtCE8=
 github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20260902191116-13b73d846c3b h1:bGUkuqYUU1guoj4PthafsYl1gxaBgjFT9Im78d2epIo=
@@ -364,6 +368,8 @@ github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20261203192914-b6810f72c704 h1:C
 github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20261203192914-b6810f72c704/go.mod h1:kdDUlzU4NV5i1/30jG4lUW9ge5NfHa5U7hhwTIh3Crw=
 github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20261204034358-ccc1810fbb36 h1:BGVZx2JhzjIbxBVl9JdjF0KP8jbWS7W2pRdCtJ0680Q=
 github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20261204034358-ccc1810fbb36/go.mod h1:kdDUlzU4NV5i1/30jG4lUW9ge5NfHa5U7hhwTIh3Crw=
+github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20261204151602-0088df1772d0 h1:9BezFohgKKOywUmc3H+nY/SDomnpckyG2YTSwH1+YDo=
+github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20261204151602-0088df1772d0/go.mod h1:kdDUlzU4NV5i1/30jG4lUW9ge5NfHa5U7hhwTIh3Crw=
 github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20250618204609-b802926d07ec h1:q5+REIAziksb6S7ALAgQf2fU/YylYojz/LcuU+zDOmM=
 github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20250618204609-b802926d07ec/go.mod h1:UC/yWpaXMqESvLouqUU0bubKx3hJtfIxaEwmitww9+s=
 github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20260902191116-13b73d846c3b h1:cr8r0CvufLQ7s62qo0dNhkR3qVhTwugGfc+fuC3vnnM=
@@ -486,3 +492,5 @@ github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20261203192914-b6810f72c704 h1:7
 github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20261203192914-b6810f72c704/go.mod h1:xZQBoBJVgGXGXbZuJRQNLtHQVVMMd2ye+JKWmJxwBAw=
 github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20261204034358-ccc1810fbb36 h1:ZTUHFiDM1wdeOOLKZD4BdDU/QL8PkpeIOzmzvYxPQK8=
 github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20261204034358-ccc1810fbb36/go.mod h1:xZQBoBJVgGXGXbZuJRQNLtHQVVMMd2ye+JKWmJxwBAw=
+github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20261204151602-0088df1772d0 h1:OQgYpdsWeBV/K2+DU2RqujvwZf+T2DEG7aPosS4se+8=
+github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20261204151602-0088df1772d0/go.mod h1:xZQBoBJVgGXGXbZuJRQNLtHQVVMMd2ye+JKWmJxwBAw=

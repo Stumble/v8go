@@ -3,8 +3,8 @@ module github.com/stumble/v8go
 go 1.26
 
 require (
-	github.com/stumble/v8go/deps/darwin_amd64 v0.0.0-20261205031139-711575566bf6
-	github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20261205031139-711575566bf6
-	github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20261205031139-711575566bf6
-	github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20261205031139-711575566bf6
+	github.com/stumble/v8go/deps/darwin_amd64 v0.0.0-20261207070032-435d00cc8389
+	github.com/stumble/v8go/deps/darwin_arm64 v0.0.0-20261207070032-435d00cc8389
+	github.com/stumble/v8go/deps/linux_amd64 v0.0.0-20261207070032-435d00cc8389
+	github.com/stumble/v8go/deps/linux_arm64 v0.0.0-20261207070032-435d00cc8389
 )

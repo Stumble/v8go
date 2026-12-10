@@ -1,5 +1,5 @@
 name: Set up Clang 21
-description: Install the v8go compiler with authenticated Linux repository metadata
+description: Install the v8go compiler (Clang 21 or newer) from authenticated or checksum-pinned sources
 
 runs:
   using: composite
@@ -40,7 +40,7 @@ runs:
         echo "CXX=clang++-21" >>"$GITHUB_ENV"
 
     - name: Install Clang 21 (macOS)
-      if: runner.os == 'macOS'
+      if: runner.os == 'macOS' && runner.arch != 'X64'
       shell: bash
       run: |
         set -euo pipefail
@@ -48,3 +48,36 @@ runs:
         llvm_prefix="$(brew --prefix llvm@21)"
         echo "CC=$llvm_prefix/bin/clang" >>"$GITHUB_ENV"
         echo "CXX=$llvm_prefix/bin/clang++" >>"$GITHUB_ENV"
+
+    # Homebrew no longer builds bottles for macOS on Intel, so on newer runner
+    # images `brew install llvm@21` compiles LLVM from source and runs into the
+    # job time limit. Use Chromium's prebuilt Clang for Intel Macs instead: the
+    # toolchain that builds V8 itself, pinned by checksum. Take the package name
+    # from CLANG_REVISION and CLANG_SUB_REVISION in tools/clang/scripts/update.py
+    # at the tools/clang revision in V8's DEPS.
+    - name: Install Clang 21 or newer (macOS Intel)
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      shell: bash
+      env:
+        CLANG_PACKAGE: clang-llvmorg-24-init-17044-gc3223914-1.tar.xz
+        CLANG_SHA256: 595970106910ebbfa2d1051661a79c7fa728ee6ec211283b0e01909f009b4d1e
+      run: |
+        set -euo pipefail
+        archive="$RUNNER_TEMP/$CLANG_PACKAGE"
+        curl --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 15 \
+          --max-time 600 --fail --silent --show-error \
+          "https://commondatastorage.googleapis.com/chromium-browser-clang/Mac/$CLANG_PACKAGE" \
+          --output "$archive"
+        echo "$CLANG_SHA256  $archive" | shasum --algorithm 256 --check
+        clang_dir="$RUNNER_TEMP/chromium-clang"
+        mkdir "$clang_dir"
+        tar -xJf "$archive" -C "$clang_dir"
+        # Upstream Clang has no default sysroot on macOS; it reads SDKROOT.
+        sdk_path="$(xcrun --sdk macosx --show-sdk-path)"
+        clang_major="$(SDKROOT="$sdk_path" "$clang_dir/bin/clang" -dM -E -x c /dev/null \
+          | awk '$2 == "__clang_major__" { print $3 }')"
+        echo "Chromium Clang major version: $clang_major"
+        test "$clang_major" -ge 21
+        echo "SDKROOT=$sdk_path" >>"$GITHUB_ENV"
+        echo "CC=$clang_dir/bin/clang" >>"$GITHUB_ENV"
+        echo "CXX=$clang_dir/bin/clang++" >>"$GITHUB_ENV"

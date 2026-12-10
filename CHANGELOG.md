@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Fixed
+- Tests on macOS Intel use Chromium's prebuilt Clang, pinned by checksum,
+  instead of Homebrew's `llvm@21`. Homebrew no longer builds bottles for macOS
+  on Intel, so newer runner images compiled LLVM from source until the job hit
+  GitHub's 6-hour limit. That blocked publication of the 15.9.128.71 upgrade in
+  run 48549366929.
+- Test jobs time out after 45 minutes instead of 6 hours. This caps how long a
+  hung test runner can hold up the next scheduled V8 upgrade.
+
 ## [v0.44.3] - 2026-12-09
 
 ### Changed
